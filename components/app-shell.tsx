@@ -3,16 +3,16 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, Package, ShoppingBag, UserCog, Warehouse, X, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Package, ShoppingBag, Wallet, UserCog, Warehouse, X, type LucideIcon } from "lucide-react";
 import { signOut, vendorApi, type SellerStatus } from "@/lib/api";
 import { useSession } from "./session";
 
-// Later parts add Earnings here.
 const NAV: { label: string; href: string; icon: LucideIcon; title: string }[] = [
   { label: "Overview", href: "/", icon: LayoutDashboard, title: "Overview" },
   { label: "Orders", href: "/orders", icon: ShoppingBag, title: "Orders" },
   { label: "Products", href: "/products", icon: Package, title: "Products" },
   { label: "Stock", href: "/stock", icon: Warehouse, title: "Stock" },
+  { label: "Earnings", href: "/earnings", icon: Wallet, title: "Earnings" },
   { label: "My business", href: "/profile", icon: UserCog, title: "My business" },
 ];
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
