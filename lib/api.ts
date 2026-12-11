@@ -55,9 +55,9 @@ export type Seller = {
 export type User = { id: string; email: string; name: string; role: "vendor"; emailVerified: boolean };
 export type Summary = { seller: Seller; emailVerified: boolean; products: Partial<Record<ProductStatus, number>>; lowStock: number; imageStorage: boolean; orders: Partial<Record<OrderStatus, number>>; openReturns?: number };
 export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
-export type OrderRow = { id: string; number: string; status: OrderStatus; createdAt: string; totalCents: number; subtotalCents: number; shippingCents: number; currency: string; itemCount: number; customerName: string };
+export type OrderRow = { id: string; number: string; status: OrderStatus; createdAt: string; totalCents: number; subtotalCents: number; shippingCents: number; currency: string; itemCount: number; customerName: string; paymentMethod: "cod" | "mpesa" | "paystack" | "invoice"; paymentStatus: "paid" | "unpaid" };
 export type OrderItem = { id: string; name: string; label: string; sku: string | null; imageUrl: string | null; unitPriceCents: number; quantity: number; lineTotalCents: number };
-export type OrderDetail = OrderRow & { discountCents: number; couponCode: string | null; paymentMethod: string; note: string | null; cancelledBy: string | null; cancelReason: string | null; timeline: { status: OrderStatus; by: string | null; note: string | null; at: string }[]; carrier: string | null; trackingRef: string | null; commissionBps: number; commissionCents: number | null; customer: { name: string; phone: string; email: string }; shipTo: { recipient: string; phone: string; line1: string; line2: string | null; city: string; region: string | null; postalCode: string | null; country: string }; items: OrderItem[] };
+export type OrderDetail = OrderRow & { discountCents: number; couponCode: string | null; note: string | null; cancelledBy: string | null; cancelReason: string | null; timeline: { status: OrderStatus; by: string | null; note: string | null; at: string }[]; carrier: string | null; trackingRef: string | null; commissionBps: number; commissionCents: number | null; customer: { name: string; phone: string; email: string }; shipTo: { recipient: string; phone: string; line1: string; line2: string | null; city: string; region: string | null; postalCode: string | null; country: string }; items: OrderItem[] };
 export type ProductStatus = "draft" | "pending_review" | "published" | "archived";
 export type Variant = {
   id: string; productId: string; sku: string | null; label: string; priceCents: number; compareAtCents: number | null; stock: number; trackStock: boolean;
@@ -84,7 +84,7 @@ export type ProfileUpdate = Partial<{
 }>;
 
 export type OrderAction = { action: "confirm" | "ship" | "deliver" | "cancel"; carrier?: string | null; trackingRef?: string | null; reason?: string | null };
-export type LedgerEntry = { id: number; kind: "commission" | "payment_in" | "payment_out" | "adjustment" | "coupon" | "return"; amountCents: number; note: string | null; reference: string | null; orderNumber: string | null; createdAt: string };
+export type LedgerEntry = { id: number; kind: "commission" | "payment_in" | "payment_out" | "adjustment" | "coupon" | "return" | "sale"; amountCents: number; note: string | null; reference: string | null; orderNumber: string | null; createdAt: string };
 export type EarningsSummary = { deliveredOrders: number; salesCents: number; commissionCents: number; netCents: number; openOrders: number; openValueCents: number; balanceCents: number };
 export type Earnings = { summary: EarningsSummary; entries: LedgerEntry[]; total: number; page: number; pages: number; commissionPercent: number };
 

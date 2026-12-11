@@ -48,7 +48,7 @@ function List() {
                   <td className="px-4 py-3">{o.customerName}</td>
                   <td className="px-4 py-3">{o.itemCount}</td>
                   <td className="px-4 py-3 font-semibold">{formatMoney(o.totalCents, o.currency)}</td>
-                  <td className="px-4 py-3"><OrderBadge status={o.status} /></td>
+                  <td className="px-4 py-3"><OrderBadge status={o.status} />{o.status === "pending" && o.paymentMethod !== "cod" && o.paymentStatus === "unpaid" && <span className="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">Awaiting payment</span>}</td>
                 </tr>
               ))}
             </tbody>

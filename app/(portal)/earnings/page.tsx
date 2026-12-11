@@ -7,7 +7,7 @@ import { vendorApi, type Earnings, type LedgerEntry } from "@/lib/api";
 import { ErrorNote, errMsg } from "@/components/modal";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
-const KIND: Record<LedgerEntry["kind"], string> = { commission: "Commission", payment_in: "You paid RunnerMKT", payment_out: "RunnerMKT paid you", adjustment: "Adjustment", coupon: "Coupon paid by RunnerMKT", return: "Commission returned (refund)" };
+const KIND: Record<LedgerEntry["kind"], string> = { commission: "Commission", payment_in: "You paid RunnerMKT", payment_out: "RunnerMKT paid you", adjustment: "Adjustment", coupon: "Coupon paid by RunnerMKT", return: "Return adjustment", sale: "Paid-online sale (RunnerMKT owes you)" };
 
 export default function EarningsPage() {
   const [page, setPage] = useState(1);
