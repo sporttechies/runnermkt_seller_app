@@ -53,11 +53,11 @@ export type Seller = {
   approvedAt: string | null; createdAt: string;
 };
 export type User = { id: string; email: string; name: string; role: "vendor"; emailVerified: boolean };
-export type Summary = { seller: Seller; emailVerified: boolean; products: Partial<Record<ProductStatus, number>>; lowStock: number; imageStorage: boolean; orders: Partial<Record<OrderStatus, number>> };
+export type Summary = { seller: Seller; emailVerified: boolean; products: Partial<Record<ProductStatus, number>>; lowStock: number; imageStorage: boolean; orders: Partial<Record<OrderStatus, number>>; openReturns?: number };
 export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
 export type OrderRow = { id: string; number: string; status: OrderStatus; createdAt: string; totalCents: number; subtotalCents: number; shippingCents: number; currency: string; itemCount: number; customerName: string };
 export type OrderItem = { id: string; name: string; label: string; sku: string | null; imageUrl: string | null; unitPriceCents: number; quantity: number; lineTotalCents: number };
-export type OrderDetail = OrderRow & { paymentMethod: string; note: string | null; cancelledBy: string | null; cancelReason: string | null; timeline: { status: OrderStatus; by: string | null; note: string | null; at: string }[]; carrier: string | null; trackingRef: string | null; commissionBps: number; commissionCents: number | null; customer: { name: string; phone: string; email: string }; shipTo: { recipient: string; phone: string; line1: string; line2: string | null; city: string; region: string | null; postalCode: string | null; country: string }; items: OrderItem[] };
+export type OrderDetail = OrderRow & { discountCents: number; couponCode: string | null; paymentMethod: string; note: string | null; cancelledBy: string | null; cancelReason: string | null; timeline: { status: OrderStatus; by: string | null; note: string | null; at: string }[]; carrier: string | null; trackingRef: string | null; commissionBps: number; commissionCents: number | null; customer: { name: string; phone: string; email: string }; shipTo: { recipient: string; phone: string; line1: string; line2: string | null; city: string; region: string | null; postalCode: string | null; country: string }; items: OrderItem[] };
 export type ProductStatus = "draft" | "pending_review" | "published" | "archived";
 export type Variant = {
   id: string; productId: string; sku: string | null; label: string; priceCents: number; compareAtCents: number | null; stock: number; trackStock: boolean;
@@ -84,11 +84,24 @@ export type ProfileUpdate = Partial<{
 }>;
 
 export type OrderAction = { action: "confirm" | "ship" | "deliver" | "cancel"; carrier?: string | null; trackingRef?: string | null; reason?: string | null };
-export type LedgerEntry = { id: number; kind: "commission" | "payment_in" | "payment_out" | "adjustment"; amountCents: number; note: string | null; reference: string | null; orderNumber: string | null; createdAt: string };
+export type LedgerEntry = { id: number; kind: "commission" | "payment_in" | "payment_out" | "adjustment" | "coupon" | "return"; amountCents: number; note: string | null; reference: string | null; orderNumber: string | null; createdAt: string };
 export type EarningsSummary = { deliveredOrders: number; salesCents: number; commissionCents: number; netCents: number; openOrders: number; openValueCents: number; balanceCents: number };
 export type Earnings = { summary: EarningsSummary; entries: LedgerEntry[]; total: number; page: number; pages: number; commissionPercent: number };
 
+export type ReturnStatus = "requested" | "approved" | "rejected" | "received" | "refunded";
+export type ReturnRow = {
+  id: string; status: ReturnStatus; reason: string; reasonLabel: string; details: string | null; refundCents: number; responseNote: string | null; createdAt: string; updatedAt: string;
+  items: { orderItemId: string; name: string; label: string; quantity: number; unitPriceCents: number }[]; orderNumber: string; currency: string; customerName: string; sellerOrderId: string;
+};
+export type ReviewRow = { id: string; productName: string; author: string; rating: number; title: string | null; body: string | null; status: "published" | "hidden"; reply: string | null; repliedAt: string | null; createdAt: string };
+export type ReturnAction = { action: "approve" | "reject" | "receive" | "refund"; note?: string | null; restock?: boolean };
+
 export const vendorApi = {
+  returns: (status = "", page = 1) => request<{ data: ReturnRow[]; total: number; page: number; pages: number }>(`/returns?page=${page}${status ? `&status=${status}` : ""}`),
+  returnItem: async (id: string) => (await request<{ data: ReturnRow }>(`/returns/${id}`)).data,
+  returnAction: (id: string, b: ReturnAction) => request<{ ok: boolean; status: ReturnStatus }>(`/returns/${id}/transition`, send("POST", b)),
+  reviews: (page = 1) => request<{ data: ReviewRow[]; total: number; page: number; pages: number }>(`/reviews?page=${page}`),
+  replyReview: (id: string, reply: string) => request(`/reviews/${id}/reply`, send("POST", { reply })),
   orderAction: async (id: string, b: OrderAction) => (await request<{ data: OrderDetail }>(`/orders/${id}/transition`, send("POST", b))).data,
   earnings: (page = 1) => request<Earnings>(`/earnings?page=${page}`),
   orders: (p: { status?: string; q?: string; page?: number } = {}) => {

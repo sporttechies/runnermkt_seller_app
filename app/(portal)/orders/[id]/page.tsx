@@ -58,6 +58,7 @@ export default function OrderPage() {
           <dl className="space-y-1.5 border-t border-slate-100 bg-slate-50 p-4 text-sm">
             <div className="flex justify-between"><dt className="text-slate-500">Items</dt><dd>{formatMoney(o.subtotalCents, o.currency)}</dd></div>
             <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd>{o.shippingCents ? formatMoney(o.shippingCents, o.currency) : "Free"}</dd></div>
+            {o.discountCents > 0 && <div className="flex justify-between"><dt className="text-slate-500">Coupon {o.couponCode} <span className="text-xs">(paid by RunnerMKT)</span></dt><dd>-{formatMoney(o.discountCents, o.currency)}</dd></div>}
             <div className="flex justify-between text-base font-extrabold"><dt>Collect on delivery</dt><dd>{formatMoney(o.totalCents, o.currency)}</dd></div>
           </dl>
         </section>
