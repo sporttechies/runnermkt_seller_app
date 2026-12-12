@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, X, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, QrCode, X, type LucideIcon } from "lucide-react";
 import { signOut, vendorApi, type SellerStatus } from "@/lib/api";
 import { useSession } from "./session";
 
@@ -15,6 +15,7 @@ const NAV: { label: string; href: string; icon: LucideIcon; title: string }[] = 
   { label: "Products", href: "/products", icon: Package, title: "Products" },
   { label: "Stock", href: "/stock", icon: Warehouse, title: "Stock" },
   { label: "Earnings", href: "/earnings", icon: Wallet, title: "Earnings" },
+  { label: "My sticker", href: "/sticker", icon: QrCode, title: "My shop sticker" },
   { label: "My business", href: "/profile", icon: UserCog, title: "My business" },
 ];
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -37,8 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-[250px] max-w-[85vw] flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${open ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}>
         <div className="flex h-[72px] items-center justify-between border-b border-slate-100 px-6">
           <Link href="/" className="leading-tight">
-            <span className="block text-lg font-extrabold tracking-tight text-[#007cc2]">RunnerMKT</span>
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#17633e]">Seller app</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="RunnerMKT" className="block h-7 w-auto" />
+            <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#17633e]">Seller app</span>
           </Link>
           <button onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 lg:hidden" aria-label="Close menu"><X className="size-5" /></button>
         </div>

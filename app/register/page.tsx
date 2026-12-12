@@ -39,7 +39,7 @@ export default function RegisterPage() {
     <main className="mx-auto min-h-dvh max-w-2xl px-4 py-10">
       <form onSubmit={submit} className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#17633e]">RunnerMKT</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="RunnerMKT" className="mb-2 block h-9 w-auto" /><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#17633e]">Seller app</p>
           <h1 className="mt-1 text-2xl font-bold">Apply to sell on RunnerMKT</h1>
           <p className="mt-1 text-sm text-slate-500">Tell us about your business. Our team reviews every application and emails you with a decision.</p>
         </div>
