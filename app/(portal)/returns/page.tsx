@@ -26,7 +26,7 @@ function List() {
   }, [status, page]);
   return (
     <div className="space-y-5">
-      <p className="text-sm text-slate-600">Customers can ask to return items after delivery. Approve or decline each request, mark the items as received, then refund the customer yourself. Your commission on refunded items is given back.</p>
+      <p className="text-sm text-slate-600">Customers can ask to return items after delivery. Approve or decline each request, mark the items as received, then RunnerMKT refunds the customer.</p>
       <div role="tablist" aria-label="Return status" className="app-scroll flex gap-2 overflow-x-auto">
         {TABS.map((t) => (
           <button key={t || "all"} role="tab" aria-selected={status === t} onClick={() => router.replace(t ? `/returns?status=${t}` : "/returns")}

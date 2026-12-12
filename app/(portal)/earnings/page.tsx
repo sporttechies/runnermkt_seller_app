@@ -7,7 +7,7 @@ import { vendorApi, type Earnings, type LedgerEntry } from "@/lib/api";
 import { ErrorNote, errMsg } from "@/components/modal";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
-const KIND: Record<LedgerEntry["kind"], string> = { commission: "Commission", payment_in: "You paid RunnerMKT", payment_out: "RunnerMKT paid you", adjustment: "Adjustment", coupon: "Coupon paid by RunnerMKT", return: "Return adjustment", sale: "Paid-online sale (RunnerMKT owes you)" };
+const KIND: Record<LedgerEntry["kind"], string> = { commission: "Commission (older order)", payment_in: "You paid RunnerMKT", payment_out: "RunnerMKT paid you", adjustment: "Adjustment", coupon: "Coupon paid by RunnerMKT", return: "Return adjustment", sale: "Sale (RunnerMKT owes you)" };
 
 export default function EarningsPage() {
   const [page, setPage] = useState(1);
@@ -24,7 +24,8 @@ export default function EarningsPage() {
       <section className={`rounded-2xl border p-6 ${owes ? "border-[#f1dfae] bg-[#fff9e8]" : "border-slate-200 bg-white"}`}>
         <p className="text-sm text-slate-600">{settled ? "Your account with RunnerMKT" : owes ? "You owe RunnerMKT" : "RunnerMKT owes you"}</p>
         <p className="mt-1 text-4xl font-extrabold tracking-tight">{settled ? "All settled" : formatMoney(Math.abs(s.balanceCents), cur)}</p>
-        {owes && <p className="mt-3 max-w-2xl text-sm text-slate-600">Customers pay you directly when their order is delivered, so the commission on delivered orders ({d.commissionPercent}% of the items) is paid to RunnerMKT. Pay it as agreed with our team and they&apos;ll record it here.</p>}
+        {owes && <p className="mt-3 max-w-2xl text-sm text-slate-600">This balance is left over from older orders. Please settle it with the RunnerMKT team, who will record it here.</p>}
+        {!owes && !settled && <p className="mt-3 max-w-2xl text-sm text-slate-600">RunnerMKT collects the payment from customers and pays you the items less our commission ({d.commissionPercent}%) once each order is delivered. The team records every payout here.</p>}
       </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -35,7 +36,7 @@ export default function EarningsPage() {
           ["Yours after commission", formatMoney(s.netCents, cur)],
         ].map(([l, v]) => <div key={l} className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{l}</p><p className="mt-1 text-2xl font-bold">{v}</p></div>)}
       </div>
-      {s.openOrders > 0 && <p className="text-sm text-slate-600"><Link href="/orders" className="font-semibold text-[#007cc2] hover:underline">{s.openOrders} order{s.openOrders === 1 ? "" : "s"} in progress</Link> worth {formatMoney(s.openValueCents, cur)} in items. Commission is added when each is marked delivered.</p>}
+      {s.openOrders > 0 && <p className="text-sm text-slate-600"><Link href="/orders" className="font-semibold text-[#007cc2] hover:underline">{s.openOrders} order{s.openOrders === 1 ? "" : "s"} in progress</Link> worth {formatMoney(s.openValueCents, cur)} in items. Your share is added when each is delivered.</p>}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <h2 className="border-b border-slate-100 px-5 py-4 font-bold">Account history</h2>

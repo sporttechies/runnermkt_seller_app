@@ -47,14 +47,14 @@ export default function ReturnPage() {
           {r.responseNote && <div><dt className="text-slate-500">Your note</dt><dd className="mt-0.5">{r.responseNote}</dd></div>}
           <div className="flex justify-between text-base font-extrabold"><dt>Refund to the customer</dt><dd>{formatMoney(r.refundCents, r.currency)}</dd></div>
         </dl>
-        <p className="mt-3 text-xs text-slate-500">You pay the refund to the customer yourself. When you mark it as refunded, the commission on these items is credited back to your earnings.</p>
+        <p className="mt-3 text-xs text-slate-500">RunnerMKT pays the refund to the customer. Once it is done, the sale amount for these items (less our commission) is taken off what RunnerMKT owes you.</p>
       </section>
       <ErrorNote message={actionError} />
       {canAct && (
         <section className="flex flex-wrap gap-2">
           {r.status === "requested" && <><button onClick={() => { setDialog("approve"); setActionError(""); }} className={primaryBtn}>Approve return</button><button onClick={() => { setDialog("reject"); setActionError(""); }} className={dangerBtn}>Decline</button></>}
           {r.status === "approved" && <div><p className="mb-2 text-sm text-slate-600">When the customer has handed the items back, mark them as received.</p><label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} className="size-4 accent-[#007cc2]" />Put the items back in stock</label><button disabled={busy} onClick={() => run({ action: "receive", restock }, "Marked as received.")} className={primaryBtn}>Items received</button></div>}
-          {r.status === "received" && <div><p className="mb-2 text-sm text-slate-600">After you have refunded {formatMoney(r.refundCents, r.currency)} to the customer, mark it as refunded.</p><button disabled={busy} onClick={() => run({ action: "refund" }, "Marked as refunded. Your commission on these items was credited back.")} className={primaryBtn}>Mark as refunded</button></div>}
+          {r.status === "received" && <p className="text-sm text-slate-600">Thanks. RunnerMKT will now refund the customer.</p>}
         </section>
       )}
       {dialog && (

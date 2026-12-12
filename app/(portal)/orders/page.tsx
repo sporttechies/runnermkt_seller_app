@@ -9,7 +9,7 @@ import { ErrorNote, errMsg } from "@/components/modal";
 import { OrderBadge, ORDER_LABEL } from "@/components/order-status";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
-const TABS: (OrderStatus | "")[] = ["", "pending", "confirmed", "shipped", "delivered", "cancelled"];
+const TABS: (OrderStatus | "")[] = ["", "pending", "confirmed", "received", "packed", "out_for_delivery", "delivered", "cancelled"];
 
 function List() {
   const router = useRouter();
@@ -40,7 +40,7 @@ function List() {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="app-scroll overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Items</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Status</th></tr></thead>
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Buyer</th><th className="px-4 py-3">Items</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Status</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(rows ?? []).map((o) => (
                 <tr key={o.id} className="hover:bg-slate-50">

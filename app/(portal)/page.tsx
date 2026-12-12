@@ -62,10 +62,9 @@ export default function OverviewPage() {
         <h2 className="mb-2 font-bold text-[#0a0b0d]">How selling works</h2>
         <ol className="list-decimal space-y-1.5 pl-5">
           <li>Add products with their variants, prices, stock and photos. Our team checks each one before it goes live.</li>
-          <li>When a customer has paid, the order appears in your app. You send it and add the courier tracking number.</li>
-          <li>Once the order is delivered, your earnings (the sale less our commission) become ready, and we pay them out to you.</li>
+          <li>When a customer has paid (or chosen pay on delivery), the order appears in your app. Confirm it, then bring the items to RunnerMKT. We pack and deliver them.</li>
+          <li>Once the order is delivered, RunnerMKT owes you the sale less our commission, and we pay it out to you.</li>
         </ol>
-        <p className="mt-3 text-xs text-slate-500">Orders and earnings arrive in the next updates of the seller app.</p>
       </section>
     </div>
   );

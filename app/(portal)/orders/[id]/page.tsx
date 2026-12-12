@@ -15,7 +15,7 @@ export default function OrderPage() {
   const [o, setO] = useState<OrderDetail | null>(null);
   const [error, setError] = useState("");
   const { summary, refresh } = useSession();
-  const [dialog, setDialog] = useState<"ship" | "cancel" | null>(null);
+  const [dialog, setDialog] = useState<"cancel" | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
@@ -31,7 +31,6 @@ export default function OrderPage() {
 
   if (error) return <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center"><p className="font-semibold">{error}</p><Link href="/orders" className="mt-3 inline-block font-semibold text-[#007cc2] hover:underline">Back to orders</Link></div>;
   if (!o) return <p className="py-10 text-center text-sm text-slate-500" aria-busy="true">Loading…</p>;
-  const a = o.shipTo;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -57,33 +56,31 @@ export default function OrderPage() {
           </ul>
           <dl className="space-y-1.5 border-t border-slate-100 bg-slate-50 p-4 text-sm">
             <div className="flex justify-between"><dt className="text-slate-500">Items</dt><dd>{formatMoney(o.subtotalCents, o.currency)}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd>{o.shippingCents ? formatMoney(o.shippingCents, o.currency) : "Free"}</dd></div>
             {o.discountCents > 0 && <div className="flex justify-between"><dt className="text-slate-500">Coupon {o.couponCode} <span className="text-xs">(paid by RunnerMKT)</span></dt><dd>-{formatMoney(o.discountCents, o.currency)}</dd></div>}
-            <div className="flex justify-between text-base font-extrabold"><dt>{o.paymentMethod === "cod" ? "Collect on delivery" : o.paymentStatus === "paid" ? "Paid to RunnerMKT" : "Customer will pay RunnerMKT"}</dt><dd>{formatMoney(o.totalCents, o.currency)}</dd></div>
+            <div className="flex justify-between text-base font-extrabold"><dt>{o.paymentStatus === "paid" ? "Paid to RunnerMKT" : o.paymentMethod === "cod" ? "Customer pays RunnerMKT on delivery" : "Customer will pay RunnerMKT"}</dt><dd>{formatMoney(o.totalCents, o.currency)}</dd></div>
           </dl>
         </section>
         <aside className="space-y-5">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm">
-            <h3 className="font-bold">Deliver to</h3>
-            <p className="mt-2 text-slate-700">{a.recipient}<br />{a.line1}{a.line2 ? `, ${a.line2}` : ""}<br />{[a.city, a.region, a.postalCode].filter(Boolean).join(", ")}<br />{a.country}</p>
-            <p className="mt-2"><a href={`tel:${a.phone}`} className="font-semibold text-[#007cc2] hover:underline">{a.phone}</a></p>
-          </section>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm">
-            <h3 className="font-bold">Customer</h3>
-            <p className="mt-2 text-slate-700">{o.customer.name}<br /><a href={`tel:${o.customer.phone}`} className="font-semibold text-[#007cc2] hover:underline">{o.customer.phone}</a></p>
-            {o.note && <p className="mt-3 rounded-lg bg-[#fff9e8] p-3 text-[#7a5200]"><span className="font-semibold">Note:</span> {o.note}</p>}
-          </section>
+          {o.status === "confirmed" && (
+            <section className="rounded-2xl border-2 border-[#007cc2] bg-white p-5 text-sm">
+              <h3 className="font-bold">Drop off</h3>
+              <p className="mt-2 text-slate-700">Bring these items to RunnerMKT. We pack and deliver them to the customer.</p>
+              {o.dropOff && <p className="mt-2 font-semibold">{o.dropOff.name}{o.dropOff.description && <span className="block font-normal text-slate-600">{o.dropOff.description}</span>}</p>}
+              <p className="mt-2 text-xs text-slate-500">Quote order {o.number} when you hand them over.</p>
+            </section>
+          )}
+          {o.note && <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm"><p className="rounded-lg bg-[#fff9e8] p-3 text-[#7a5200]"><span className="font-semibold">Note:</span> {o.note}</p></section>}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm">
             <h3 className="font-bold">What to do next</h3>
             <Notice message={notice} />
             {!canAct && o.status !== "delivered" && o.status !== "cancelled" && <p className="mt-2 text-slate-500">Your account isn&apos;t active right now, so orders can&apos;t be changed.</p>}
             {canAct && o.status === "pending" && o.paymentMethod !== "cod" && o.paymentStatus === "unpaid" && <p className="mt-2 rounded-lg bg-[#fff4dc] p-3 text-[#a36a00]">The customer hasn&apos;t paid RunnerMKT yet. You can confirm this order as soon as the payment arrives, and we&apos;ll email you.</p>}
             {canAct && o.status === "pending" && (o.paymentMethod === "cod" || o.paymentStatus === "paid") && <><p className="mt-2 text-slate-600">Check you have the items, then confirm. The customer is emailed.</p><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => run({ action: "confirm" }, "Order confirmed.")} className={primaryBtn}>Confirm order</button><button disabled={busy} onClick={() => { setActionError(""); setDialog("cancel"); }} className={dangerBtn}>Can&apos;t fulfil</button></div></>}
-            {canAct && o.status === "confirmed" && <><p className="mt-2 text-slate-600">Hand the parcel to the courier or deliver it yourself, then mark it as shipped.</p><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => { setActionError(""); setDialog("ship"); }} className={primaryBtn}>Mark as shipped</button><button disabled={busy} onClick={() => { setActionError(""); setDialog("cancel"); }} className={dangerBtn}>Cancel order</button></div></>}
-            {canAct && o.status === "shipped" && <><p className="mt-2 text-slate-600">{o.paymentMethod === "cod" ? <>When the customer has received it and paid <span className="font-semibold">{formatMoney(o.totalCents, o.currency)}</span>, mark it as delivered.</> : <>This order is already paid to RunnerMKT. Don&apos;t collect any money. When the customer has received it, mark it as delivered and RunnerMKT will owe you your share.</>}</p><div className="mt-3"><button disabled={busy} onClick={() => run({ action: "deliver" }, "Marked as delivered. Your commission was added to your earnings page.")} className={primaryBtn}>Mark as delivered</button></div></>}
-            {o.status === "delivered" && <p className="mt-2 text-slate-600">Done. Commission on this order: <span className="font-semibold">{formatMoney(o.commissionCents ?? 0, o.currency)}</span> ({o.commissionBps / 100}% of the items).</p>}
+            {canAct && o.status === "confirmed" && <><p className="mt-2 text-slate-600">Bring the items to RunnerMKT (see the Drop off box). We&apos;ll mark them as received.</p><div className="mt-3"><button disabled={busy} onClick={() => { setActionError(""); setDialog("cancel"); }} className={dangerBtn}>Cancel order</button></div></>}
+            {(o.status === "received" || o.status === "packed") && <p className="mt-2 text-slate-600">RunnerMKT has your items and is getting them ready for the customer. Nothing to do.</p>}
+            {o.status === "out_for_delivery" && <p className="mt-2 text-slate-600">RunnerMKT is on its way to the customer. Nothing to do.</p>}
+            {o.status === "delivered" && <p className="mt-2 text-slate-600">Delivered. RunnerMKT owes you <span className="font-semibold">{formatMoney(o.subtotalCents - (o.commissionCents ?? 0), o.currency)}</span>: the items less {formatMoney(o.commissionCents ?? 0, o.currency)} commission ({o.commissionBps / 100}%).</p>}
             {o.status === "cancelled" && <p className="mt-2 text-slate-500">Nothing more to do.</p>}
-            {o.trackingRef || o.carrier ? <p className="mt-3 text-slate-600"><span className="font-semibold">Delivery:</span> {[o.carrier, o.trackingRef].filter(Boolean).join(" · ")}</p> : null}
             {!dialog && <div className="mt-2"><ErrorNote message={actionError} /></div>}
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm">
@@ -94,22 +91,8 @@ export default function OrderPage() {
           </section>
         </aside>
       </div>
-      {dialog === "ship" && <ShipDialog busy={busy} error={actionError} onClose={() => setDialog(null)} onSubmit={(carrier, trackingRef) => run({ action: "ship", carrier, trackingRef }, "Marked as shipped. The customer was emailed.")} />}
       {dialog === "cancel" && <CancelDialog busy={busy} error={actionError} onClose={() => setDialog(null)} onSubmit={(reason) => run({ action: "cancel", reason }, "Order cancelled. The items went back into stock.")} />}
     </div>
-  );
-}
-
-function ShipDialog({ busy, error, onClose, onSubmit }: { busy: boolean; error: string; onClose: () => void; onSubmit: (carrier: string | null, ref: string | null) => void }) {
-  const [carrier, setCarrier] = useState(""); const [ref, setRef] = useState("");
-  return (
-    <Modal title="Mark as shipped" onClose={onClose}>
-      <p className="text-sm text-slate-600">Add delivery details so the customer can follow the parcel. Both boxes are optional.</p>
-      <label className="mt-3 block text-sm font-semibold">Courier or rider<input value={carrier} onChange={(e) => setCarrier(e.target.value)} maxLength={60} placeholder="e.g. G4S, Sendy, own rider" className={inputCls} /></label>
-      <label className="mt-3 block text-sm font-semibold">Tracking or waybill number<input value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} className={inputCls} /></label>
-      <div className="mt-3"><ErrorNote message={error} /></div>
-      <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={onClose} className={ghostBtn}>Back</button><button type="button" disabled={busy} onClick={() => onSubmit(carrier.trim() || null, ref.trim() || null)} className={primaryBtn}>{busy ? "Saving…" : "Mark as shipped"}</button></div>
-    </Modal>
   );
 }
 

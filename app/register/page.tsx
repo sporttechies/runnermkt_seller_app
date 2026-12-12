@@ -58,7 +58,7 @@ export default function RegisterPage() {
         <label className="block text-sm font-semibold">What do you sell?<textarea name="description" rows={4} maxLength={2000} className={areaCls} placeholder="Sports apparel, shoes, equipment, brands, where you ship from…" /></label>
         <label className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
           <input type="checkbox" name="terms" required className="mt-0.5 size-4 shrink-0 rounded border-slate-300" />
-          <span>I agree to the seller terms: RunnerMKT collects payment from customers and pays me the sale amount less its commission after the order is delivered. I send my own orders and keep my stock up to date.</span>
+          <span>I agree to the seller terms: RunnerMKT collects payment from customers and pays me the sale amount less its commission after the order is delivered. I bring confirmed orders to RunnerMKT for packing and delivery, and keep my stock up to date.</span>
         </label>
         <ErrorNote message={error} />
         <button disabled={busy} className={`${primaryBtn} w-full`}>{busy ? "Sending…" : "Send application"}</button>
