@@ -53,6 +53,8 @@ export type Seller = {
   approvedAt: string | null; createdAt: string;
 };
 export type User = { id: string; email: string; name: string; role: "vendor"; emailVerified: boolean };
+export type CustomJobStatus = "with_seller" | "quoted" | "confirmed" | "in_progress" | "ready" | "completed";
+export type CustomJob = { id: string; number: string; status: CustomJobStatus; itemType: string; itemLabel: string; quantity: number; brief: string; briefIsTranslated: boolean; imageUrl: string | null; estimatedDays: number; quote: { priceCents: number; days: number } | null; note: string | null; assignedAt: string | null; createdAt: string };
 export type Summary = { seller: Seller; emailVerified: boolean; products: Partial<Record<ProductStatus, number>>; lowStock: number; imageStorage: boolean; orders: Partial<Record<OrderStatus, number>>; openReturns?: number };
 export type OrderStatus = "pending" | "confirmed" | "received" | "packed" | "out_for_delivery" | "delivered" | "cancelled";
 export type OrderRow = { id: string; number: string; status: OrderStatus; createdAt: string; totalCents: number; subtotalCents: number; shippingCents: number; currency: string; itemCount: number; customerName: string; paymentMethod: "cod" | "mpesa" | "paystack" | "invoice"; paymentStatus: "paid" | "unpaid" };
@@ -104,6 +106,9 @@ export const vendorApi = {
   replyReview: (id: string, reply: string) => request(`/reviews/${id}/reply`, send("POST", { reply })),
   orderAction: async (id: string, b: OrderAction) => (await request<{ data: OrderDetail }>(`/orders/${id}/transition`, send("POST", b))).data,
   earnings: (page = 1) => request<Earnings>(`/earnings?page=${page}`),
+  customRequests: async () => (await request<{ data: CustomJob[] }>("/custom-requests")).data,
+  customRequest: async (id: string) => (await request<{ data: CustomJob }>(`/custom-requests/${id}`)).data,
+  customRequestAct: async (id: string, b: { action: "quote" | "start" | "ready" | "decline"; note?: string; priceCents?: number; days?: number }) => (await request<{ data: CustomJob | null }>(`/custom-requests/${id}/action`, send("POST", b))).data,
   orders: (p: { status?: string; q?: string; page?: number } = {}) => {
     const u = new URLSearchParams(); Object.entries(p).forEach(([k, v]) => v && u.set(k, String(v)));
     return request<{ data: OrderRow[]; total: number; page: number; pages: number }>(`/orders${u.toString() ? `?${u}` : ""}`);

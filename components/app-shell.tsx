@@ -3,13 +3,14 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, QrCode, X, type LucideIcon } from "lucide-react";
+import { Gem, LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, QrCode, X, type LucideIcon } from "lucide-react";
 import { signOut, vendorApi, type SellerStatus } from "@/lib/api";
 import { useSession } from "./session";
 
 const NAV: { label: string; href: string; icon: LucideIcon; title: string }[] = [
   { label: "Overview", href: "/", icon: LayoutDashboard, title: "Overview" },
   { label: "Orders", href: "/orders", icon: ShoppingBag, title: "Orders" },
+  { label: "Custom pieces", href: "/custom", icon: Gem, title: "Custom pieces" },
   { label: "Returns", href: "/returns", icon: RotateCcw, title: "Returns" },
   { label: "Reviews", href: "/reviews", icon: Star, title: "Reviews" },
   { label: "Products", href: "/products", icon: Package, title: "Products" },
@@ -29,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { refresh(); }, [pathname, refresh]);
   useEffect(() => setOpen(false), [pathname]);
 
-  const title = pathname.startsWith("/orders/") ? "Order" : pathname.startsWith("/returns/") ? "Return" : pathname.startsWith("/products/") ? "Product" : (NAV.find((n) => isActive(pathname, n.href))?.title ?? "Seller app");
+  const title = pathname.startsWith("/orders/") ? "Order" : pathname.startsWith("/returns/") ? "Return" : pathname.startsWith("/custom/") ? "Custom piece" : pathname.startsWith("/products/") ? "Product" : (NAV.find((n) => isActive(pathname, n.href))?.title ?? "Seller app");
   const badge = (href: string) => (href === "/stock" ? summary.lowStock : href === "/orders" ? summary.orders?.pending ?? 0 : href === "/returns" ? summary.openReturns ?? 0 : 0);
 
   return (
