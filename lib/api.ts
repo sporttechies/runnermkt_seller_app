@@ -50,8 +50,10 @@ export type Seller = {
   id: string; slug: string; name: string; description: string | null; logoUrl: string | null;
   contactName: string; contactEmail: string; contactPhone: string | null; country: string | null; city: string | null; address: string | null;
   websiteUrl: string | null; payoutDetails: string | null; status: SellerStatus; commissionPercent: number; reviewNote: string | null;
-  approvedAt: string | null; createdAt: string;
+  approvedAt: string | null; createdAt: string; isVerified?: boolean;
 };
+export type VerifyDoc = { kind: "business_certificate" | "kra_pin"; label: string; status: "missing" | "submitted" | "accepted" | "rejected"; filename?: string; note?: string | null; submittedAt?: string };
+export type Verification = { verified: boolean; verifiedAt: string | null; documents: VerifyDoc[] };
 export type User = { id: string; email: string; name: string; role: "vendor"; emailVerified: boolean };
 export type CustomJobStatus = "with_seller" | "quoted" | "confirmed" | "in_progress" | "ready" | "completed";
 export type CustomJob = { id: string; number: string; status: CustomJobStatus; itemType: string; itemLabel: string; quantity: number; brief: string; briefIsTranslated: boolean; imageUrl: string | null; estimatedDays: number; quote: { priceCents: number; days: number } | null; note: string | null; assignedAt: string | null; createdAt: string };
@@ -106,6 +108,8 @@ export const vendorApi = {
   replyReview: (id: string, reply: string) => request(`/reviews/${id}/reply`, send("POST", { reply })),
   orderAction: async (id: string, b: OrderAction) => (await request<{ data: OrderDetail }>(`/orders/${id}/transition`, send("POST", b))).data,
   earnings: (page = 1) => request<Earnings>(`/earnings?page=${page}`),
+  verification: async () => (await request<{ data: Verification }>("/verification")).data,
+  uploadDocument: async (kind: string, filename: string, dataUrl: string) => (await request<{ data: Verification }>(`/verification/${kind}`, send("PUT", { filename, dataUrl }))).data,
   customRequests: async () => (await request<{ data: CustomJob[] }>("/custom-requests")).data,
   customRequest: async (id: string) => (await request<{ data: CustomJob }>(`/custom-requests/${id}`)).data,
   customRequestAct: async (id: string, b: { action: "quote" | "start" | "ready" | "decline"; note?: string; priceCents?: number; days?: number }) => (await request<{ data: CustomJob | null }>(`/custom-requests/${id}/action`, send("POST", b))).data,

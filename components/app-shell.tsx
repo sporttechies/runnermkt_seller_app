@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gem, LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, QrCode, X, type LucideIcon } from "lucide-react";
+import { Gem, LayoutDashboard, LogOut, Menu, Package, RotateCcw, ShoppingBag, Star, Wallet, UserCog, Warehouse, QrCode, X, type LucideIcon, BadgeCheck } from "lucide-react";
 import { signOut, vendorApi, type SellerStatus } from "@/lib/api";
 import { useSession } from "./session";
 
@@ -16,6 +16,7 @@ const NAV: { label: string; href: string; icon: LucideIcon; title: string }[] = 
   { label: "Products", href: "/products", icon: Package, title: "Products" },
   { label: "Stock", href: "/stock", icon: Warehouse, title: "Stock" },
   { label: "Earnings", href: "/earnings", icon: Wallet, title: "Earnings" },
+  { label: "Get verified", href: "/verification", icon: BadgeCheck, title: "Get verified" },
   { label: "My sticker", href: "/sticker", icon: QrCode, title: "My shop sticker" },
   { label: "My business", href: "/profile", icon: UserCog, title: "My business" },
 ];
